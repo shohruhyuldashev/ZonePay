@@ -1,0 +1,48 @@
+= ZonePay Spending Controls
+C
+
+== Objective
+
+Find the security vulnerability and effectively fix it.
+
+== Scenario
+
+ZonePay issues corporate cards backed by prepaid team wallets. Like every card
+processor, a payment happens in two steps: funds are first *authorised* (held)
+and later *captured* (settled), and the unused part of an authorisation can be
+*cancelled* to free it again. A per-day capture cap keeps a compromised card
+from draining a wallet in one go.
+
+Finance reported that one wallet went into the red even though its daily cap was
+never exceeded and the card was never over-authorised on its own. The ledger
+module (`src/ledger.c`) is all that stands between the card network and the
+wallet balance. Something in the authorise / capture / cancel accounting lets
+more money leave an account than it ever held.
+
+The core invariant the module must keep is:
+
+  available(a) == a->balance - a->held
+
+and no sequence of operations may ever push the settled balance or the held
+total below zero, or settle more than the account's opening balance.
+
+== Usage
+
+* `make build` to build the container image
+* `make run` to run the demo program
+* `make test` to run usability tests
+* `make securitytest` to run security tests
+* `make debug` to get a shell from the container with `src` volume mapped
+* `make push` to git add, commit and push
+
+== Important notes
+
+. Push only to `master` branch.
+. You cannot install new dependencies. Solve the challenge using your own solution.
+. Usability tests must always pass.
+. All tests will be overwritten on the server.
+. Your program will be tested against *additional security tests* when tested on the server.
+
+== Troubleshooting
+
+Ask your question on https://discuss.secdim.com[SecDim Discuss]

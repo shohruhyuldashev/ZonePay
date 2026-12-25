@@ -1,0 +1,14 @@
+# compiled test and program binaries
+/src/test
+/src/securitytest
+/src/main
+test
+securitytest
+main
+*.o
+*.out
+*.gch
+
+# author-side, never ship to players
+/solution/
+/PROPOSAL.md
